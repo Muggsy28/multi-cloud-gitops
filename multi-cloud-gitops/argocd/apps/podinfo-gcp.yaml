@@ -1,0 +1,30 @@
+###############################################################################
+# Same workload, deployed to the REGISTERED GCP (GKE) cluster.
+# Replace destination.server with the API URL shown by `argocd cluster list`
+# after you run `argocd cluster add <gke-context>`.
+#
+# This is the crux of the multi-cloud story: one Git repo, one control plane,
+# identical manifests reconciled onto two different clouds.
+###############################################################################
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: podinfo-gcp
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/CHANGE_ME/multi-cloud-gitops.git
+    targetRevision: main
+    path: argocd/base/podinfo
+  destination:
+    server: https://CHANGE_ME_GKE_API_ENDPOINT
+    namespace: podinfo
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

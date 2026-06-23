@@ -1,0 +1,27 @@
+###############################################################################
+# Sample workload deployed to the LOCAL (hub / AWS) cluster.
+# Demonstrates a GitOps-managed app reconciled from the shared base manifests.
+###############################################################################
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: podinfo-aws
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/CHANGE_ME/multi-cloud-gitops.git
+    targetRevision: main
+    path: argocd/base/podinfo
+  destination:
+    # In-cluster target (the cluster ArgoCD itself runs in).
+    server: https://kubernetes.default.svc
+    namespace: podinfo
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
